@@ -1,45 +1,18 @@
-# es-abono-unico
+# Abono Único & CRTM Madrid 2026 (`es-abono-unico`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+Comparador 100 % local y exacto en céntimos de euro (`BigInt`) entre el **Abono Único Nacional de España 2026** (`60,00 €` general / `30,00 €` tarifa joven para nacidos desde `2000-01-01`, vigente desde el `2026-01-19`), el **Abono Transporte CRTM Madrid 2026** bonificado (`Zona A 32,70 €`, `B1 38,20 €`, `B2 43,20 €`, `B3–C2 49,20 €`, `Joven 15–25 años 10,00 €`, `≤14 años gratis`, `+65 años 0,00 €`), **Metrobús 10 viajes ópt.** (`7,30 €` + sencillos sueltos cuando conviene) y **Billete Sencillo** (`1,50 €` base Zona A / EMT).
 
-## Page views
+## Características
+- **Cálculo exacto en céntimos EUR (`BigInt`, `HALF_UP` / `CEIL` / `FLOOR`)** respaldado por `calculator-kit`, 16 casos Oracle independientes y 8 sondas R230.
+- **Mezcla óptima Metrobús + sencillos y combinación Abono Único + mejor cobertura urbana**: calcula automáticamente cuándo `floor(v/10)×7,30 € + (v%10)×1,50 €` mejora a comprar un bono extra (equilibrio CRTM Zona A en **43 viajes**) y empareja el Abono Único con la cobertura urbana más barata disponible (Sencillo, Metrobús ópt. o Abono CRTM, incluido `0,00 €` en `+65`).
+- **Transparencia de elegibilidad y cobertura**: distingue claramente `Joven (15–25)` de niños `≤14` (CRTM Tarjeta Infantil gratuita) y de nacidos en `2000` (que cumplen 26 en 2026 pero mantienen derecho al Abono Único Joven `30 €`), así como el alcance Zona A/EMT (`1,50 €` hasta 5 estaciones de Metro; `+0,10 €/estación` de 6 a 9 hasta `2,00 €` con 10+).
+- **Privacidad por defecto (`privacy.share: "none"`)**: funciona 100 % sin conexión en el navegador, exporta CSV UTF-8 bilingüe (`es` / `en`), imprime en A4 limpio y dispone de copia HTML autónoma (`offline.html`).
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/es-abono-unico/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## Fuentes oficiales
+- Ministerio de Transportes y Movilidad Sostenible: <https://www.transportes.gob.es/>
+- Renfe (Abono Único): <https://www.renfe.com/>
+- Consorcio Regional de Transportes de Madrid (CRTM): <https://www.crtm.es/>
+- Comunidad de Madrid / Metro de Madrid: <https://www.comunidad.madrid/> · <https://www.metromadrid.es/>
 
-## Updates and offline use
-
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
-
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
-
-```sh
-node tools/prepare-preview.mjs
-node --test tools/verify.mjs
-node tools/preview.mjs
-```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+## Licencia
+MIT License · © 2026 TaiOne

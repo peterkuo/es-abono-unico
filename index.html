@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" data-region="ES">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="es-abono-unico — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f6f3ee">
+  <meta name="description" content="Calculadora Abono Único España 2026 (60 €/30 €) vs. Abono Transporte CRTM Madrid (32,70 €–49,20 € / Joven 10 € / +65 gratis) y Metrobús 10 viajes (7,30 €) 100 % local.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="es-abono-unico">
-  <meta property="og:description" content="es-abono-unico — a simple offline counter for phones, tablets and desktops.">
-  <title>es-abono-unico</title>
+  <meta property="og:title" content="Abono Único &amp; CRTM Madrid 2026 — Comparador de Transporte (ES)">
+  <meta property="og:description" content="¿Te compensa el Abono Único nacional (60 €/30 €), el Abono Transporte CRTM Madrid, Metrobús 10 viajes (7,30 €) o Billete Sencillo? Cálculo exacto en céntimos de euro.">
+  <title>Abono Único &amp; CRTM Madrid 2026</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,59 +27,281 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">es-abono-unico</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="ES">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/><path d="m8 18-2 3"/><path d="m16 18 2 3"/></svg>
+          <strong id="appTitle" data-text="appTitle">Abono Único &amp; CRTM Madrid</strong>
+          <span class="region-pill" dir="ltr" data-text="regionBadge">ES · 2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="undoStepBtn" type="button" class="icon-btn" aria-label="Deshacer" disabled>↶</button>
+        <button id="redoStepBtn" type="button" class="icon-btn" aria-label="Rehacer" disabled>↷</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Ayuda y ajustes" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReview" class="law-banner" role="status" hidden>
+      <span data-text="lawReviewText">Las tarifas bonificadas 2026 de CRTM Madrid y el Abono Único (desde 2026-01-19) requieren revisión al cambiar el ejercicio. Verifica precios vigentes en transportes.gob.es y crtm.es.</span>
+    </div>
+
+    <div id="storageBanner" class="storage-banner" role="status" hidden>
+      <span data-text="storageRecoveryMsg">Los datos guardados tenían un formato incompatible. Se aplican valores predeterminados seguros.</span>
+      <button id="recoverStorageBtn" type="button" class="btn-ghost" data-text="storageRecoverBtn">Restablecer datos</button>
+    </div>
+
+    <div id="errorBanner" class="storage-banner" role="alert" hidden>
+      <span data-text="errorRecovery">Error inesperado. Restablece los campos o recarga la página.</span>
+      <button id="errorReset" type="button" class="btn-ghost" data-text="reset">Restablecer</button>
+    </div>
+
+    <div class="workbench-grid">
+      <section class="card hero-card" aria-live="polite">
+        <div class="hero-head">
+          <span class="label" data-text="heroLabel">Opción más barata (30 días)</span>
+          <span id="statusPill" class="status-pill" data-status="ok">CRTM Abono · ahorras 3,80 €</span>
+        </div>
+
+        <div class="hero-metric">
+          <output id="bestCostOut" dir="ltr">CRTM Abono · 32,70 € / mes</output>
+          <span id="savingsInlineOut" class="sub-metric num" dir="ltr">Ahorras 3,80 €/mes frente a la 2.ª opción · 392,40 €/año (47 viajes urbanos)</span>
+        </div>
+
+        <div class="compare-bars" aria-hidden="true">
+          <div class="bar-row">
+            <span id="barSingleLabel" class="bar-label" data-text="barSingleLabel">Billete Sencillo (1,50 €)</span>
+            <div class="bar-track"><span id="barSingleFill" class="bar-fill bar-option" style="width:73.1%"></span></div>
+            <strong id="barSingleVal" class="bar-val num" dir="ltr">70,50 €</strong>
+          </div>
+          <div class="bar-row">
+            <span id="barMetrobusLabel" class="bar-label" data-text="barMetrobusLabel">5 × Metrobús 10</span>
+            <div class="bar-track"><span id="barMetrobusFill" class="bar-fill bar-option" style="width:37.8%"></span></div>
+            <strong id="barMetrobusVal" class="bar-val num" dir="ltr">36,50 €</strong>
+          </div>
+          <div class="bar-row">
+            <span id="barCrtmLabel" class="bar-label" data-text="barCrtmLabel">CRTM Abono Zona A</span>
+            <div class="bar-track"><span id="barCrtmFill" class="bar-fill bar-option is-winner" style="width:33.9%"></span></div>
+            <strong id="barCrtmVal" class="bar-val num accent-text" dir="ltr">32,70 €</strong>
+          </div>
+          <div class="bar-row">
+            <span id="barUnicoLabel" class="bar-label" data-text="barUnicoLabel">Abono Único + mejor urbano</span>
+            <div class="bar-track"><span id="barUnicoFill" class="bar-fill bar-option" style="width:100%"></span></div>
+            <strong id="barUnicoVal" class="bar-val num" dir="ltr">92,70 €</strong>
+          </div>
+        </div>
+
+        <div class="hero-foot-grid">
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiTripsLabel">Viajes urbanos / 30 d</span>
+            <strong id="tripsOut" class="num" dir="ltr">47 viajes</strong>
+            <small id="tripsSub" class="cell-sub num" dir="ltr">5 d/sem · 5 bonos Metrobús</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiAnnualLabel">Coste anualizado (12 m)</span>
+            <strong id="annualOut" class="num accent-text" dir="ltr">392,40 €</strong>
+            <small id="annualSub" class="cell-sub" data-text="kpiAnnualSubFmt">12 × mejor opción mensual</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiBreakEvenCrtmLabel">Equilibrio CRTM</span>
+            <strong id="breakEvenCrtmOut" class="num" dir="ltr">43 viajes / 30 d</strong>
+            <small id="breakEvenCrtmSub" class="cell-sub num" dir="ltr">CRTM supera a Metrobús ópt.</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiBreakEvenUnicoLabel">Umbral Abono Único</span>
+            <strong id="breakEvenUnicoOut" class="num accent-text" dir="ltr">60,00 € / mes</strong>
+            <small id="breakEvenUnicoSub" class="cell-sub num" data-text="kpiBreakEvenUnicoSubFmt">Gasto MD/bus estatal de equilibrio</small>
+          </div>
+        </div>
+
+        <p id="insightBanner" class="insight-banner"></p>
+      </section>
+
+      <section class="card controls-card">
+        <div class="field">
+          <span class="label" data-text="presetLabel">Escenarios rápidos (4 ganadores distintos)</span>
+          <div class="preset-grid-4" role="group">
+            <button id="presetOccasionalBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetOccasional">Esporádico · 4 v.</button>
+            <button id="presetHybridBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetHybrid">Híbrido · 2 d/s</button>
+            <button id="presetFulltimeBtn" type="button" class="preset-btn" aria-pressed="true" data-text="presetFulltime">Madrid · 5 d/s</button>
+            <button id="presetInterregionalBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetInterregional">Estatal · 80 €</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="fareProfileLabel">Perfil de tarifa (2026)</span>
+          <div class="seg-row-4" role="group">
+            <button type="button" class="seg-btn" data-fare-profile="adult" aria-pressed="true" data-text="profileAdult">Adulto (26–64)</button>
+            <button type="button" class="seg-btn" data-fare-profile="born2000" aria-pressed="false" data-text="profileBorn2000">Nacido 2000 (26a)</button>
+            <button type="button" class="seg-btn" data-fare-profile="youth" aria-pressed="false" data-text="profileYouth">Joven (15–25)</button>
+            <button type="button" class="seg-btn" data-fare-profile="senior" aria-pressed="false" data-text="profileSenior">+65 años</button>
+          </div>
+          <small id="tierHint" class="tier-hint">Adulto (26–64): Abono Único 60,00 € · CRTM Zona A 32,70 € · Metrobús 10 viajes 7,30 € · Sencillo 1,50 €.</small>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="crtmZoneLabel">Zona CRTM Madrid (Abono Transporte)</span>
+          <div class="seg-row-4" role="group">
+            <button type="button" class="seg-btn" data-crtm-zone="A" aria-pressed="true" data-text="zoneA">Zona A</button>
+            <button type="button" class="seg-btn" data-crtm-zone="B1" aria-pressed="false" data-text="zoneB1">Zona B1</button>
+            <button type="button" class="seg-btn" data-crtm-zone="B2" aria-pressed="false" data-text="zoneB2">Zona B2</button>
+            <button type="button" class="seg-btn" data-crtm-zone="B3C2" aria-pressed="false" data-text="zoneB3C2">B3–C2</button>
+          </div>
+          <small id="zoneHint" class="tier-hint" data-text="zoneHintText">Sencillo/Metrobús usa referencia Zona A/EMT (1,50 € hasta 5 est. Metro; hasta 2,00 € con 10+). B1–C2 actualiza el Abono CRTM.</small>
+        </div>
+
+        <div class="days-grid-2">
+          <div class="field">
+            <label for="weekdayDaysInput" class="label" data-text="weekdayDaysLabel">Días laborables / semana (0–5)</label>
+            <div class="stepper">
+              <button id="weekdayDaysDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="weekdayDaysInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="5" value="5" dir="ltr">
+              <button id="weekdayDaysUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="weekendDaysInput" class="label" data-text="weekendDaysLabel">Fin de semana / semana (0–2)</label>
+            <div class="stepper">
+              <button id="weekendDaysDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="weekendDaysInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="2" value="0" dir="ltr">
+              <button id="weekendDaysUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="days-grid-2">
+          <div class="field">
+            <label for="extraUrbanInput" class="label" data-text="extraUrbanLabel">Viajes extra Metro/EMT / mes (0–40)</label>
+            <div class="stepper">
+              <button id="extraUrbanDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="extraUrbanInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="40" value="4" dir="ltr">
+              <button id="extraUrbanUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="stateRailBusInput" class="label" data-text="stateRailBusLabel">Gasto mensual MD / bus estatal (€)</label>
+            <div class="stepper">
+              <button id="stateRailBusDown" type="button" aria-label="-10">−10</button>
+              <input size="1" id="stateRailBusInput" type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="500" value="0" dir="ltr">
+              <button id="stateRailBusUp" type="button" aria-label="+10">+10</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card actions-card">
+        <p class="statutory-bar" data-text="formulaRuleBar">Céntimos EUR exactos (BigInt HALF_UP/CEIL) · Abono Único (desde 2026-01-19) cubre Cercanías, Media Distancia y bus estatal, NO Metro/EMT</p>
+        <div class="trace-meta" dir="ltr">
+          <span data-text="traceLabel">Regla activa:</span>
+          <code id="traceRuleVal">es-abono-unico-crtm-2026 · 2026-12-30</code>
+        </div>
+
+        <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-text="shareIncludeScenarioLabel">Incluir mis días de viaje, gasto estatal y enlace #-privado al compartir</span>
+        </button>
+
+        <div class="action-row">
+          <button id="shareBtn" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+            <span data-text="shareResultBtn">Compartir</span>
+          </button>
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copiar</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="btn-ghost" data-text="exportCsvBtn">CSV</button>
+          <button id="printBtn" type="button" class="btn-ghost" data-text="printBtn">Imprimir</button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Restablecer</button>
+        </div>
+
+        <div id="copyFallbackBox" class="copy-fallback" hidden>
+          <div class="copy-fallback-head">
+            <label for="copyFallbackArea" data-text="copyManualHint">Selecciona y copia el resumen:</label>
+            <button id="closeCopyFallbackBtn" type="button" class="btn-ghost" data-text="close">Cerrar</button>
+          </div>
+          <textarea id="copyFallbackArea" rows="4" readonly></textarea>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Ayuda y ajustes</h2>
+      <button id="close" aria-label="Cerrar">×</button>
     </form>
+
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Idioma</label>
+      <select id="language" aria-label="Idioma"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span data-text="share">Compartir enlace de la app</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Tarifas oficiales 2026 (Abono Único &amp; CRTM Madrid)</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="scopeHeading">Cobertura y exclusiones importantes</h3>
+      <p data-text="scopeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Aviso legal y privacidad</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Buscar actualizaciones e instalar</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="es-abono-unico.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Descargar HTML sin conexión</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Historial de versiones</summary>
+      <div class="current-version"><span data-text="pastCurrent">Versión actual</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Ver todas las versiones</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-abono-unico&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Más apps de TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-abono-unico&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Informar error / sugerencia / petición</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Deshacer</button>
+  </div>
 </body>
 </html>

@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.0.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ES-ABONO-AMOUNT-001: Exact EUR cents parser (0.00..500.00 EUR) accepting Spanish comma decimals and rejecting grouping dots/spaces, sub-cent precision, and negatives",
+      "regional": true
+    },
+    "weekdayDaysField": {
+      "kind": "field",
+      "basis": "ES-ABONO-FIELD-WEEKDAYS-001: weekdayDays accepts whole integers 0..5 and retracts weeklyCommuteDays on empty, negative, fractional, or >5",
+      "regional": true
+    },
+    "weekendDaysField": {
+      "kind": "field",
+      "basis": "ES-ABONO-FIELD-WEEKEND-001: weekendDays accepts whole integers 0..2 (keeping weekday+weekend <= 7) and retracts on invalid values",
+      "regional": true
+    },
+    "extraUrbanField": {
+      "kind": "field",
+      "basis": "ES-ABONO-FIELD-EXTRA-001: extraUrbanTrips accepts whole integers 0..40 and retracts totalUrbanTrips on invalid values",
+      "regional": true
+    },
+    "stateRailBusField": {
+      "kind": "field",
+      "basis": "ES-ABONO-FIELD-STATE-001: stateRailBusEur accepts EUR cents 0..500,00 and retracts crtmTotalCents on invalid/out-of-range values",
+      "regional": true
+    },
+    "singleToMetrobus5TripsCliff": {
+      "kind": "boundary",
+      "basis": "ES-ABONO-BOUNDARY-SINGLE-METROBUS-5: Adult Zona A flips from Single (4 trips = 600c) to Metrobús 10 (5 trips = 730c vs 750c)",
+      "regional": true
+    },
+    "metrobusMixedToCrtmZoneA43TripsCliff": {
+      "kind": "boundary",
+      "basis": "ES-ABONO-BOUNDARY-METROBUS-MIX-CRTM-43: Adult Zona A flips from 4×Metrobús + 2 singles (42 trips = 3220c) to CRTM Zona A (43 trips = 3270c vs 3370c)",
+      "regional": true
+    },
+    "crtmToAbonoUnicoStateSpend60EurCliff": {
+      "kind": "boundary",
+      "basis": "ES-ABONO-BOUNDARY-CRTM-UNICO-60.00: Default Madrid full-time (47 trips) flips from CRTM Zona A (60,00 EUR tie with Abono Único + CRTM) to Abono Único + CRTM at 60,01 EUR state spend",
+      "regional": true
+    }
+  }
+}

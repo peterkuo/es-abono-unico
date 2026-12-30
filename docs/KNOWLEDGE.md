@@ -1,52 +1,16 @@
-# es-abono-unico 專案知識庫
+# KNOWLEDGE — `es-abono-unico`
 
-> 最後壓縮日期：待初次整理
-> 本檔為 `es-abono-unico` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
+## 🎯 願景、憲法與真人原話
+- 建立西班牙 2026 全國 **Abono Único** 與馬德里 **CRTM Abono Transporte / Metrobús 10 次票 / Billete Sencillo** 的 100% 本機、純 `BigInt` 歐元分比較試算器，解決 2026 年 1 月 19 日 Abono Único 上路後通勤族最常混淆的「是否該換買 60 €/30 € 全國月票」決策痛點。
 
-## 領域與參考關係（R223）
+## 💡 給人看的技術真相與決策依據
+- **為何必須拆分「市區 Metro/EMT 趟數」與「跨省 Media Distancia / 國家巴士月費」**：Abono Único（60 €/30 €）在 2026 年初上路階段**不包含**馬德里 Metro 與 EMT 市區公車；若只搭馬德里市區交通，CRTM（32,70 €–49,20 € / Joven 10 € / +65 免費）永遠比 Abono Único 便宜。只有當通勤族同時有 Renfe Media Distancia 或國家長途巴士支出時，Abono Único 才能透過吸收該筆支出反超 CRTM。因此本試算器把「國家鐵路／巴士月費」加回 Sencillo／Metrobús／CRTM 並由 Abono Único 吸收為 0 €，同時在 Abono Único 方案下加上市區 Metro/EMT 最低按次花費（`min(Sencillo, Metrobús 10)`），確保四方案 100% 同基準（apples-to-apples）比較。
+- **CRTM 損益平衡與最優 Metrobús 組合公式**：當市區趟數 `>10` 且餘數為 1–4 趟時，買 `floor(v/10)` 組 Metrobús 10（7,30 €）再補零星單程票（1,50 €）比多買一整組 Metrobús 便宜（例：41 趟 = 4×7,30 + 1×1,50 = 30,70 € < CRTM Zona A 32,70 €）。因此 CRTM 嚴格勝出的精確門檻為 `q*10 + min(5, floor(r/150)+1)`（其中 `q=floor(crtm/730)`, `r=crtm-q*730`）：Zona A 43 趟、B1 52 趟、B2 55 趟、B3–C2 64 趟、Joven 12 趟、+65 敬老 1 趟。
+- **Abono Único + 最省市區方案**：高頻馬德里通勤族或 65+ 免費 CRTM 持卡人搭配 Abono Único 時，應取 `abonoUnico + min(Sencillo, Metrobús ópt., CRTM)`，使 Abono Único 損益平衡點精確等於其本身月費（60,00 € / 30,00 €）。
 
-依共用庫 docs/KNOWLEDGE-LINKS.md 填主領域、次領域、家族文件及功能關係。沒有母版可留空陣列。僅記可公開的依據。
+## ⭐ 核心決策與踩坑解法
+- **歐元分雙語輸入**：西班牙語使用逗號小數（`80,50`），英語介面使用點號小數（`80.50`）；`calc.js` 依當前 `lang` 解析，轉換傳入 `calculator-kit` 引擎時一律正規化為 descriptor 宣告的逗號格式（`formatCentsForEngine`），避免跨語系切換造成誤判。
+- **R266 撤回護欄**：`DERIVED_OUTPUT_IDS` 涵蓋全部衍生讀數與 `traceRuleVal`，無效草稿同步重置 4 條比較長條標籤與寬度。
 
-```knowledge-links
-{"app":"es-abono-unico","domain":"待填","secondary":[],"families":[],"links":[]}
-```
-
-## ⚠️ 待裁決衝突／待確認是否過時
-
-依 [測試範圍與來源索引](../tools/test-profile.json) 回查原始定案與限制。遇未解衝突列出具體證據與選項，其他驗收繼續。初審只提供中性資料。
-
-（目前無）
-
-## 🎯 第一層：願景、憲法與真人定案（神聖不可動區）
-
-> 僅在使用者明確拍板後才可增修或廢止；壓縮時不得自動刪除或改寫。任何 AI 接手前必先完整閱讀此區。
-
-### 專案願景與「為什麼要做」
-- （用一句話寫明本專案的核心價值與存在理由）
-
-### 🏛️ 不可動憲法原則
-- （待本專案確立不可妥協的核心原則後補入）
-
-### 真人定案摘要與代號
-- 只存可公開摘要。私人原話及私人路徑不入庫。沿用 tools/test-profile.json 來源 ID，記核准日期、版本、理由、保護的操作與畫面、例外和取代關係。指定保留舊版時附基準提交與核准差異。
-
-## 💡 第二層：給人看的技術真相與決策依據（消滅 AI 黑盒）
-
-> 專門用白話記錄「AI 知道、但真人未必清楚」的平台限制、隱藏假設、技術取捨代價與未來升級選項，供使用者隨時據以下決定。
-
-- （範例：`YYYY-MM-DD`｜平台限制／取捨主題｜白話說明影響與代價｜未來可選方案）
-
-## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
-
-### 關鍵決策（為何這樣做）
-- （範例：`YYYY-MM-DD`｜主題｜結論與理由｜捨棄方案）
-
-### 踩坑與解法（防重踩）
-- （範例：`YYYY-MM-DD`｜現象｜根因與解法｜選填單向提煉標籤 `[promote:family]` 或 `[promote:global]`）
-
-### 🚫 故意不做／已否決方案（Anti-Patterns）
-- （範例：`YYYY-MM-DD`｜刻意不做／已否決的做法｜一句原因，防止後續 AI 重複提議或重踩）
-
-## 📥 第四層：近期討論收件區（待壓縮）
-
-> 日常討論拍板、解坑、換題、收尾或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。跨案有價值者加 `[promote:family]` 或 `[promote:global]` 供 `knowledge-check.mjs` 自動彙總。
+## 📥 近期收件區
+- `2026-12-30`：初版 `v001` 建置完成，採用 2026-01-19 官方 Abono Único 與 2026 CRTM 補貼費率。

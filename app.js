@@ -1,112 +1,528 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'es-abono-unico.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+(() => {
+const isNodeCjs = typeof module !== 'undefined' && typeof require === 'function';
+const esCalcMod = isNodeCjs
+  ? require('./calc.js')
+  : (typeof EsAbonoUnicoCalc !== 'undefined' ? EsAbonoUnicoCalc : null);
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'es-abono-unico', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
-  }
+if (!esCalcMod) {
+  throw new Error('EsAbonoUnicoCalc (calc.js) must be loaded before app.js');
 }
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+
+const {
+  isLawReviewDue,
+  FARE_PROFILES,
+  CRTM_ZONES,
+  MAX_WEEKDAY_DAYS,
+  MAX_WEEKEND_DAYS,
+  MAX_EXTRA_URBAN_TRIPS,
+  MAX_STATE_RAIL_BUS_CENTS,
+  DEFAULT_STATE,
+  SCENARIO_PRESETS,
+  fmtEurCents,
+  formatCentsForInput,
+  parseWholeIntStrict,
+  parseEurCentsStrict,
+  normalizeStateRuntime,
+  encodeScenarioHash,
+  parseScenarioHash,
+  evaluateRuntimeWithDrafts
+} = esCalcMod;
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+
+  // R266 Guardrail: include traceRuleVal and all derived outputs for atomic retraction on invalid draft.
+  const DERIVED_OUTPUT_IDS = Object.freeze([
+    'bestCostOut',
+    'savingsInlineOut',
+    'barSingleVal',
+    'barMetrobusVal',
+    'barCrtmVal',
+    'barUnicoVal',
+    'tripsOut',
+    'tripsSub',
+    'annualOut',
+    'breakEvenCrtmOut',
+    'breakEvenCrtmSub',
+    'breakEvenUnicoOut',
+    'traceRuleVal'
+  ]);
+
+  const stateSchema = CalculatorKit.createStrictStateSchema({
+    fareProfile: { type: 'enum', options: [...FARE_PROFILES], default: DEFAULT_STATE.fareProfile },
+    crtmZone: { type: 'enum', options: [...CRTM_ZONES], default: DEFAULT_STATE.crtmZone },
+    weekdayDays: { type: 'int', min: 0, max: MAX_WEEKDAY_DAYS, default: DEFAULT_STATE.weekdayDays },
+    weekendDays: { type: 'int', min: 0, max: MAX_WEEKEND_DAYS, default: DEFAULT_STATE.weekendDays },
+    extraUrbanTrips: { type: 'int', min: 0, max: MAX_EXTRA_URBAN_TRIPS, default: DEFAULT_STATE.extraUrbanTrips },
+    stateRailBusCents: { type: 'int', min: 0, max: MAX_STATE_RAIL_BUS_CENTS, default: DEFAULT_STATE.stateRailBusCents }
+  }, {
+    normalizeState: normalizeStateRuntime
+  });
+
+  const PRESET_BTN_MAP = [
+    ['occasional', 'presetOccasionalBtn'],
+    ['hybrid', 'presetHybridBtn'],
+    ['fulltime', 'presetFulltimeBtn'],
+    ['interregional', 'presetInterregionalBtn']
+  ];
+
+  function detectMatchingPreset(state) {
+    for (const [key, preset] of Object.entries(SCENARIO_PRESETS)) {
+      if (
+        state.fareProfile === preset.fareProfile &&
+        state.crtmZone === preset.crtmZone &&
+        state.weekdayDays === preset.weekdayDays &&
+        state.weekendDays === preset.weekendDays &&
+        state.extraUrbanTrips === preset.extraUrbanTrips &&
+        state.stateRailBusCents === preset.stateRailBusCents
+      ) {
+        return key;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
-  };
-}
-translate();
+    return null;
+  }
 
-// Replace this demo with the actual tool.
-let count = 0;
-globalThis.webAppCanReload = () => count === 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  function optionNameForCode(code, t) {
+    if (code === 0) return t.optNameSingle;
+    if (code === 1) return t.optNameMetrobus;
+    if (code === 2) return t.optNameCrtm;
+    return t.optNameUnico;
+  }
+
+  function nextBestNameForResult(res, t) {
+    const entries = [
+      { code: 0, cost: res.singleTotalCents },
+      { code: 1, cost: res.metrobusTotalCents },
+      { code: 2, cost: res.crtmTotalCents },
+      { code: 3, cost: res.abonoUnicoTotalCents }
+    ].filter(e => e.code !== res.cheapestOptionCode);
+    entries.sort((a, b) => a.cost - b.cost || a.code - b.code);
+    return optionNameForCode(entries[0].code, t);
+  }
+
+  function zoneDisplay(zone) {
+    return zone === 'B3C2' ? 'B3–C2' : zone;
+  }
+
+  function profileLabel(profile, t) {
+    if (profile === 'born2000') return t.profileBorn2000;
+    if (profile === 'youth') return t.profileYouth;
+    if (profile === 'senior') return t.profileSenior;
+    return t.profileAdult;
+  }
+
+  const workbench = CalculatorKit.mountCalculatorWorkbench({
+    appId: 'es-abono-unico',
+    release: typeof RELEASE === 'string' ? RELEASE : '',
+    messages,
+    matchLanguage,
+    detectLanguage,
+    stateSchema,
+    normalizeState: normalizeStateRuntime,
+    parseHashState: () => parseScenarioHash(location.hash),
+    isLawReviewDue,
+    inputs: [
+      {
+        id: 'weekdayDaysInput',
+        field: 'weekdayDays',
+        parse: raw => parseWholeIntStrict(raw, { min: 0, max: MAX_WEEKDAY_DAYS }),
+        formatDisplay: val => String(Math.round(Number(val) || 0)),
+        formatFocus: val => String(Math.round(Number(val) || 0)),
+        stepDownId: 'weekdayDaysDown',
+        stepUpId: 'weekdayDaysUp',
+        stepDelta: 1,
+        stepMin: 0,
+        stepMax: MAX_WEEKDAY_DAYS
+      },
+      {
+        id: 'weekendDaysInput',
+        field: 'weekendDays',
+        parse: raw => parseWholeIntStrict(raw, { min: 0, max: MAX_WEEKEND_DAYS }),
+        formatDisplay: val => String(Math.round(Number(val) || 0)),
+        formatFocus: val => String(Math.round(Number(val) || 0)),
+        stepDownId: 'weekendDaysDown',
+        stepUpId: 'weekendDaysUp',
+        stepDelta: 1,
+        stepMin: 0,
+        stepMax: MAX_WEEKEND_DAYS
+      },
+      {
+        id: 'extraUrbanInput',
+        field: 'extraUrbanTrips',
+        parse: raw => parseWholeIntStrict(raw, { min: 0, max: MAX_EXTRA_URBAN_TRIPS }),
+        formatDisplay: val => String(Math.round(Number(val) || 0)),
+        formatFocus: val => String(Math.round(Number(val) || 0)),
+        stepDownId: 'extraUrbanDown',
+        stepUpId: 'extraUrbanUp',
+        stepDelta: 1,
+        stepMin: 0,
+        stepMax: MAX_EXTRA_URBAN_TRIPS
+      },
+      {
+        id: 'stateRailBusInput',
+        field: 'stateRailBusCents',
+        parse: (raw, lang) => parseEurCentsStrict(raw, {
+          min: 0,
+          max: MAX_STATE_RAIL_BUS_CENTS,
+          decimal: lang === 'en' ? '.' : ','
+        }),
+        formatDisplay: (val, lang) => formatCentsForInput(val, lang),
+        formatFocus: (val, lang) => formatCentsForInput(val, lang),
+        stepDownId: 'stateRailBusDown',
+        stepUpId: 'stateRailBusUp',
+        stepDelta: 1000,
+        stepMin: 0,
+        stepMax: MAX_STATE_RAIL_BUS_CENTS
+      }
+    ],
+    segmented: [
+      {
+        selector: '[data-fare-profile]',
+        datasetKey: 'fareProfile',
+        field: 'fareProfile'
+      },
+      {
+        selector: '[data-crtm-zone]',
+        datasetKey: 'crtmZone',
+        field: 'crtmZone'
+      }
+    ],
+    renderView({ state, drafts, hasDraftError, lang, t }) {
+      const activeDraftKeys = Object.keys(drafts);
+      const matchedPreset = activeDraftKeys.length > 0 ? null : detectMatchingPreset(state);
+      for (const [key, btnId] of PRESET_BTN_MAP) {
+        const btn = el(btnId);
+        if (btn) btn.setAttribute('aria-pressed', String(matchedPreset === key));
+      }
+
+      const previousInvalid = document.querySelector('input[aria-invalid]');
+      if (previousInvalid) {
+        previousInvalid.removeAttribute('aria-invalid');
+        previousInvalid.removeAttribute('aria-describedby');
+      }
+      const existingErr = el('fieldError');
+
+      const res = evaluateRuntimeWithDrafts(state, drafts, { lang });
+      const lawBannerEl = el('lawReview');
+      if (lawBannerEl) {
+        lawBannerEl.hidden = !(
+          isLawReviewDue() ||
+          Boolean(res?.dateCtx?.staleRuleFallback) ||
+          Boolean(res?.dateCtx?.reviewDue)
+        );
+      }
+
+      const tierHint = el('tierHint');
+      if (tierHint) {
+        if (state.fareProfile === 'youth') {
+          tierHint.textContent = t.tierHintYouth;
+        } else if (state.fareProfile === 'senior') {
+          tierHint.textContent = t.tierHintSenior;
+        } else if (state.fareProfile === 'born2000') {
+          const previewCrtm = res.ok ? fmtEurCents(res.crtmPassCents, { lang }) : '—';
+          tierHint.textContent = t.tierHintBorn2000Fmt
+            .replaceAll('{zone}', zoneDisplay(state.crtmZone))
+            .replaceAll('{crtm}', previewCrtm);
+        } else {
+          const previewCrtm = res.ok ? fmtEurCents(res.crtmPassCents, { lang }) : '—';
+          tierHint.textContent = t.tierHintAdultFmt
+            .replaceAll('{zone}', zoneDisplay(state.crtmZone))
+            .replaceAll('{crtm}', previewCrtm);
+        }
+      }
+
+      const pill = el('statusPill');
+      const banner = el('insightBanner');
+      const heroOut = el('bestCostOut');
+
+      if (!res.ok || (hasDraftError && activeDraftKeys.length > 0)) {
+        const badInput = res.errorDomId ? el(res.errorDomId) : null;
+        const minAttr = badInput?.dataset.min || '0';
+        const maxAttr = badInput?.dataset.max || '';
+        const errMsg = res.status === 'notApplicable'
+          ? t.dateNotApplicableHint
+          : (res.errorKind === 'money'
+            ? t.invalidMoneyFmt
+            : t.invalidIntFmt.replaceAll('{min}', minAttr).replaceAll('{max}', maxAttr));
+
+        if (badInput) {
+          const errorNode = existingErr || document.createElement('small');
+          errorNode.id = 'fieldError';
+          errorNode.className = 'field-error';
+          errorNode.setAttribute('role', 'alert');
+          errorNode.textContent = errMsg;
+          badInput.closest('.field').append(errorNode);
+          badInput.setAttribute('aria-invalid', 'true');
+          badInput.setAttribute('aria-describedby', errorNode.id);
+        } else if (existingErr) {
+          existingErr.remove();
+        }
+
+        // Retract all derived outputs + traceRuleVal + dynamic bar labels cleanly (R266).
+        for (const id of DERIVED_OUTPUT_IDS) {
+          const node = el(id);
+          if (node) node.textContent = '—';
+        }
+        el('barSingleLabel').textContent = t.barSingleLabel;
+        el('barMetrobusLabel').textContent = t.barMetrobusLabel;
+        el('barCrtmLabel').textContent = t.barCrtmLabel;
+        el('barUnicoLabel').textContent = t.barUnicoLabel;
+
+        for (const fillId of ['barSingleFill', 'barMetrobusFill', 'barCrtmFill', 'barUnicoFill']) {
+          const f = el(fillId);
+          if (f) {
+            f.style.width = '0%';
+            f.classList.remove('is-winner');
+          }
+        }
+        for (const valId of ['barSingleVal', 'barMetrobusVal', 'barCrtmVal', 'barUnicoVal']) {
+          el(valId)?.classList.remove('accent-text');
+        }
+        pill.dataset.status = 'warn';
+        pill.textContent = t.statusPaused;
+        banner.dataset.tone = 'warn';
+        banner.textContent = errMsg;
+        return { actionsAllowed: false, snapshot: null };
+      }
+
+      if (existingErr) existingErr.remove();
+
+      const traceNode = el('traceRuleVal');
+      if (traceNode && res.snapshot) {
+        traceNode.textContent = `${res.snapshot.ruleSetId} · ${res.snapshot.evaluationDate}`;
+      }
+
+      const winnerName = optionNameForCode(res.cheapestOptionCode, t);
+      const nextBestName = nextBestNameForResult(res, t);
+      const hasStateSpend = res.state.stateRailBusCents > 0;
+      const hasUrbanTrips = res.totalUrbanTrips > 0;
+      const tiedNames = [
+        { code: 0, cost: res.singleTotalCents },
+        { code: 1, cost: res.metrobusTotalCents },
+        { code: 2, cost: res.crtmTotalCents },
+        { code: 3, cost: res.abonoUnicoTotalCents }
+      ].filter(e => e.cost === res.bestCostCents).map(e => optionNameForCode(e.code, t));
+
+      heroOut.textContent = `${winnerName} · ${fmtEurCents(res.bestCostCents, { lang })}${t.perMonthSuffix}`;
+      el('savingsInlineOut').textContent = t.subMetricSavingsFmt
+        .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }))
+        .replaceAll('{annual}', fmtEurCents(res.annualizedBestCostCents, { lang }))
+        .replaceAll('{trips}', String(res.totalUrbanTrips));
+
+      pill.dataset.status = 'ok';
+      if (res.savingsVsNextBestCents > 0) {
+        pill.textContent = t.statusWinnerSavingsFmt
+          .replaceAll('{winner}', winnerName)
+          .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }));
+      } else if (tiedNames.length >= 3) {
+        pill.textContent = t.statusWinnerMultiTieFmt.replaceAll('{count}', String(tiedNames.length));
+      } else {
+        pill.textContent = t.statusWinnerTieFmt.replaceAll('{winner}', winnerName);
+      }
+
+      // Dynamic scope-aware bar labels
+      el('barSingleLabel').textContent = hasStateSpend ? t.barSingleWithStateLabel : t.barSingleLabel;
+      const hasMixedMetrobus = res.metrobusExtraSingles > 0;
+      const mbTpl = hasStateSpend
+        ? (hasMixedMetrobus ? t.barMetrobusMixedWithStateFmt : t.barMetrobusWithStateFmt)
+        : (hasMixedMetrobus ? t.barMetrobusMixedLabelFmt : t.barMetrobusLabelFmt);
+      el('barMetrobusLabel').textContent = mbTpl
+        .replaceAll('{packs}', String(res.metrobusPacks))
+        .replaceAll('{singles}', String(res.metrobusExtraSingles));
+      el('barCrtmLabel').textContent = res.state.fareProfile === 'youth'
+        ? t.barCrtmYouthLabel
+        : (res.state.fareProfile === 'senior'
+          ? t.barCrtmSeniorLabel
+          : t.barCrtmZoneFmt.replaceAll('{zone}', zoneDisplay(res.state.crtmZone)));
+      const unicoUsesCrtm = hasUrbanTrips && res.bestUrbanCents === res.crtmPassCents;
+      el('barUnicoLabel').textContent = !hasUrbanTrips
+        ? t.barUnicoLabel
+        : (unicoUsesCrtm ? t.barUnicoPlusCrtmLabel : t.barUnicoPlusUrbanLabel);
+
+      const maxCost = Math.max(
+        res.singleTotalCents,
+        res.metrobusTotalCents,
+        res.crtmTotalCents,
+        res.abonoUnicoTotalCents,
+        1
+      );
+      const calcBarWidth = v => (v > 0 ? Math.min(100, Math.max(4, (v / maxCost) * 100)) : 0);
+
+      const barSpecs = [
+        [0, 'barSingleFill', 'barSingleVal', res.singleTotalCents],
+        [1, 'barMetrobusFill', 'barMetrobusVal', res.metrobusTotalCents],
+        [2, 'barCrtmFill', 'barCrtmVal', res.crtmTotalCents],
+        [3, 'barUnicoFill', 'barUnicoVal', res.abonoUnicoTotalCents]
+      ];
+      for (const [code, fillId, valId, amount] of barSpecs) {
+        const isWin = res.cheapestOptionCode === code;
+        const fNode = el(fillId);
+        const vNode = el(valId);
+        fNode.style.width = `${calcBarWidth(amount).toFixed(1)}%`;
+        fNode.classList.toggle('is-winner', isWin);
+        vNode.textContent = fmtEurCents(amount, { lang });
+        vNode.classList.toggle('accent-text', isWin);
+      }
+
+      // 4 KPI cells
+      el('tripsOut').textContent = t.kpiTripsFmt.replaceAll('{trips}', String(res.totalUrbanTrips));
+      el('tripsSub').textContent = (hasMixedMetrobus ? t.kpiTripsMixedSubFmt : t.kpiTripsSubFmt)
+        .replaceAll('{days}', String(res.weeklyCommuteDays))
+        .replaceAll('{packs}', String(res.metrobusPacks))
+        .replaceAll('{singles}', String(res.metrobusExtraSingles));
+
+      el('annualOut').textContent = fmtEurCents(res.annualizedBestCostCents, { lang });
+
+      el('breakEvenCrtmOut').textContent = t.kpiBreakEvenCrtmFmt.replaceAll('{trips}', String(res.breakEvenCrtmUrbanTrips));
+      el('breakEvenCrtmSub').textContent = t.kpiBreakEvenCrtmSubFmt
+        .replaceAll('{crtm}', fmtEurCents(res.crtmPassCents, { lang }));
+
+      el('breakEvenUnicoOut').textContent = t.kpiBreakEvenUnicoFmt
+        .replaceAll('{spend}', fmtEurCents(res.breakEvenStateSpendForUnicoCents, { lang }));
+
+      // Tie-aware contextual insight banner (including 3+ way ties)
+      banner.dataset.tone = res.cheapestOptionCode === 0 ? 'info' : 'ok';
+      if (res.savingsVsNextBestCents === 0) {
+        banner.textContent = tiedNames.length >= 3
+          ? t.insightMultiTieFmt
+              .replaceAll('{tied}', tiedNames.join(', '))
+              .replaceAll('{cost}', fmtEurCents(res.bestCostCents, { lang }))
+              .replaceAll('{trips}', String(res.totalUrbanTrips))
+          : t.insightTieFmt
+              .replaceAll('{winner}', winnerName)
+              .replaceAll('{next}', nextBestName)
+              .replaceAll('{cost}', fmtEurCents(res.bestCostCents, { lang }))
+              .replaceAll('{trips}', String(res.totalUrbanTrips));
+      } else if (res.cheapestOptionCode === 0) {
+        banner.textContent = t.insightSingleWinsFmt
+          .replaceAll('{trips}', String(res.totalUrbanTrips))
+          .replaceAll('{total}', fmtEurCents(res.singleTotalCents, { lang }))
+          .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }))
+          .replaceAll('{next}', nextBestName)
+          .replaceAll('{nextCost}', fmtEurCents(res.secondBestCostCents, { lang }));
+      } else if (res.cheapestOptionCode === 1) {
+        const mixDesc = hasMixedMetrobus
+          ? `${res.metrobusPacks}×10 + ${res.metrobusExtraSingles}`
+          : `${res.metrobusPacks}×10`;
+        banner.textContent = t.insightMetrobusWinsFmt
+          .replaceAll('{mixDesc}', mixDesc)
+          .replaceAll('{total}', fmtEurCents(res.metrobusTotalCents, { lang }))
+          .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }))
+          .replaceAll('{next}', nextBestName)
+          .replaceAll('{nextCost}', fmtEurCents(res.secondBestCostCents, { lang }))
+          .replaceAll('{beCrtm}', String(res.breakEvenCrtmUrbanTrips));
+      } else if (res.cheapestOptionCode === 2) {
+        banner.textContent = t.insightCrtmWinsFmt
+          .replaceAll('{total}', fmtEurCents(res.crtmTotalCents, { lang }))
+          .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }))
+          .replaceAll('{next}', nextBestName)
+          .replaceAll('{nextCost}', fmtEurCents(res.secondBestCostCents, { lang }));
+      } else {
+        banner.textContent = t.insightUnicoWinsFmt
+          .replaceAll('{total}', fmtEurCents(res.abonoUnicoTotalCents, { lang }))
+          .replaceAll('{urban}', fmtEurCents(res.bestUrbanCents, { lang }))
+          .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }))
+          .replaceAll('{next}', nextBestName)
+          .replaceAll('{nextCost}', fmtEurCents(res.secondBestCostCents, { lang }))
+          .replaceAll('{stateSpend}', fmtEurCents(res.state.stateRailBusCents, { lang }));
+      }
+
+      return res;
+    },
+    buildSharePayload({ evalResult: res, state, lang, t, includePrivateScenario, isShareAction }) {
+      const isHttp = typeof location !== 'undefined' && /^https?:$/.test(location.protocol);
+      const baseUrl = isHttp ? location.origin + location.pathname : '';
+
+      // Default-deny Share privacy (privacy.share: "none")
+      if (isShareAction && !includePrivateScenario) {
+        const pubText = t.sharePublicText;
+        const copyText = baseUrl ? `${pubText}\n${baseUrl}` : pubText;
+        return {
+          title: document.title,
+          text: pubText,
+          url: baseUrl,
+          copyText,
+          copiedMessage: t.shareCopied
+        };
+      }
+
+      const winnerName = optionNameForCode(res.cheapestOptionCode, t);
+      const summary = t.summaryTemplate
+        .replaceAll('{profile}', profileLabel(state.fareProfile, t))
+        .replaceAll('{zone}', zoneDisplay(state.crtmZone))
+        .replaceAll('{days}', String(res.weeklyCommuteDays))
+        .replaceAll('{extra}', String(state.extraUrbanTrips))
+        .replaceAll('{trips}', String(res.totalUrbanTrips))
+        .replaceAll('{stateSpend}', fmtEurCents(state.stateRailBusCents, { lang }))
+        .replaceAll('{winner}', winnerName)
+        .replaceAll('{best}', fmtEurCents(res.bestCostCents, { lang }))
+        .replaceAll('{annual}', fmtEurCents(res.annualizedBestCostCents, { lang }))
+        .replaceAll('{savings}', fmtEurCents(res.savingsVsNextBestCents, { lang }))
+        .replaceAll('{single}', fmtEurCents(res.singleTotalCents, { lang }))
+        .replaceAll('{metrobus}', fmtEurCents(res.metrobusTotalCents, { lang }))
+        .replaceAll('{crtm}', fmtEurCents(res.crtmTotalCents, { lang }))
+        .replaceAll('{unico}', fmtEurCents(res.abonoUnicoTotalCents, { lang }));
+
+      const shareUrl = isHttp && includePrivateScenario ? baseUrl + encodeScenarioHash(state) : '';
+      const bodyWithDisclaimer = `${summary}\n${t.disclaimerShort}`;
+      const copyText = shareUrl ? `${bodyWithDisclaimer}\n${shareUrl}` : bodyWithDisclaimer;
+
+      return {
+        title: document.title,
+        text: bodyWithDisclaimer,
+        url: shareUrl,
+        copyText,
+        copiedMessage: shareUrl ? t.copiedSuccess : t.copied
+      };
+    },
+    buildCsvRows({ evalResult: res, state, t }) {
+      const winnerName = optionNameForCode(res.cheapestOptionCode, t);
+      return [
+        [{ kind: 'text', value: t.csvColItem }, { kind: 'text', value: t.csvColValue }, { kind: 'text', value: t.csvColUnit }],
+        [{ kind: 'text', value: t.fareProfileLabel }, { kind: 'text', value: profileLabel(state.fareProfile, t) }, { kind: 'text', value: t.csvUnitProfile }],
+        [{ kind: 'text', value: t.crtmZoneLabel }, { kind: 'text', value: zoneDisplay(state.crtmZone) }, { kind: 'text', value: t.csvUnitZone }],
+        [{ kind: 'text', value: t.weekdayDaysLabel }, { kind: 'validated-number', minor: BigInt(state.weekdayDays), digits: 0 }, { kind: 'text', value: t.csvUnitDaysWk }],
+        [{ kind: 'text', value: t.weekendDaysLabel }, { kind: 'validated-number', minor: BigInt(state.weekendDays), digits: 0 }, { kind: 'text', value: t.csvUnitDaysWk }],
+        [{ kind: 'text', value: t.extraUrbanLabel }, { kind: 'validated-number', minor: BigInt(state.extraUrbanTrips), digits: 0 }, { kind: 'text', value: t.csvUnitTripsMo }],
+        [{ kind: 'text', value: t.stateRailBusLabel }, { kind: 'validated-number', minor: BigInt(state.stateRailBusCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{ kind: 'text', value: t.kpiTripsLabel }, { kind: 'validated-number', minor: BigInt(res.totalUrbanTrips), digits: 0 }, { kind: 'text', value: t.csvUnitTripsMo }],
+        [{ kind: 'text', value: t.optNameSingle }, { kind: 'validated-number', minor: BigInt(res.singleTotalCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{
+          kind: 'text',
+          value: res.metrobusExtraSingles > 0
+            ? t.csvMetrobusMixedFmt.replaceAll('{packs}', String(res.metrobusPacks)).replaceAll('{singles}', String(res.metrobusExtraSingles))
+            : `${res.metrobusPacks} × ${t.optNameMetrobus}`
+        }, { kind: 'validated-number', minor: BigInt(res.metrobusTotalCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{ kind: 'text', value: t.optNameCrtm }, { kind: 'validated-number', minor: BigInt(res.crtmTotalCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{ kind: 'text', value: t.optNameUnico }, { kind: 'validated-number', minor: BigInt(res.abonoUnicoTotalCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{ kind: 'text', value: t.heroLabel }, { kind: 'text', value: winnerName }, { kind: 'text', value: t.csvUnitOption }],
+        [{ kind: 'text', value: t.csvRowLowest }, { kind: 'validated-number', minor: BigInt(res.bestCostCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{ kind: 'text', value: t.csvRowSavingsNext }, { kind: 'validated-number', minor: BigInt(res.savingsVsNextBestCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurMo }],
+        [{ kind: 'text', value: t.kpiAnnualLabel }, { kind: 'validated-number', minor: BigInt(res.annualizedBestCostCents), digits: 2 }, { kind: 'text', value: t.csvUnitEurYr }]
+      ];
+    }
+  });
+
+  // Wire 4 scenario presets via applyMutation so invalid drafts are cleared cleanly
+  for (const [key, btnId] of PRESET_BTN_MAP) {
+    const btn = el(btnId);
+    if (!btn) continue;
+    const preset = SCENARIO_PRESETS[key];
+    btn.onclick = () => {
+      workbench.applyMutation({
+        patch: { ...preset },
+        clearFieldDrafts: ['weekdayDays', 'weekendDays', 'extraUrbanTrips', 'stateRailBusCents'],
+        mergeKey: `preset-${key}`
+      });
+    };
+  }
+
+  globalThis.webAppCanReload = () => Object.keys(workbench.getDrafts()).length === 0;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = esCalcMod;
+}
+})();

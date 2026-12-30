@@ -1,0 +1,898 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "es-abono-unico",
+  "cases": [
+    {
+      "id": "ES-ABONO-01-DEFAULT-MADRID-FULLTIME-CRTM-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-ZonaA-32.70-Metrobus-7.30-AbonoUnico-60.00"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "extraUrbanTrips": "4",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "3270",
+        "abonoUnicoPassCents": "6000",
+        "weeklyCommuteDays": "5",
+        "commuteTripsPer30d": "43",
+        "totalUrbanTrips": "47",
+        "metrobusPacks": "5",
+        "metrobusExtraSingles": "0",
+        "bestUrbanCents": "3270",
+        "singleTotalCents": "7050",
+        "metrobusTotalCents": "3650",
+        "crtmTotalCents": "3270",
+        "abonoUnicoTotalCents": "9270",
+        "cheapestOptionCode": "2",
+        "bestCostCents": "3270",
+        "secondBestCostCents": "3650",
+        "savingsVsNextBestCents": "380",
+        "savingsVsSingleCents": "3780",
+        "annualizedBestCostCents": "39240",
+        "breakEvenCrtmUrbanTrips": "43",
+        "breakEvenStateSpendForUnicoCents": "6000"
+      },
+      "derivation": [
+        "5 wd/wk -> round_half_up(10 * 30 / 7) = 43 + 4 extra = 47 urban trips/30d.",
+        "Single: 7050c; Metrobús opt: min(5*730=3650, 4*730+7*150=3970)=3650c; CRTM Zona A: 3270c; Abono Único + best urban (CRTM): 6000+3270=9270c.",
+        "CRTM Zona A wins by 380c (EUR 3.80/mo) vs Metrobús 10."
+      ]
+    },
+    {
+      "id": "ES-ABONO-02-OCCASIONAL-4TRIPS-SINGLE-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-Single-1.50-vs-Metrobus-7.30"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "extraUrbanTrips": "4",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "totalUrbanTrips": "4",
+        "metrobusPacks": "1",
+        "metrobusExtraSingles": "0",
+        "bestUrbanCents": "600",
+        "singleTotalCents": "600",
+        "metrobusTotalCents": "730",
+        "crtmTotalCents": "3270",
+        "abonoUnicoTotalCents": "6600",
+        "cheapestOptionCode": "0",
+        "bestCostCents": "600",
+        "secondBestCostCents": "730",
+        "savingsVsNextBestCents": "130",
+        "savingsVsSingleCents": "0",
+        "annualizedBestCostCents": "7200",
+        "breakEvenStateSpendForUnicoCents": "6000"
+      },
+      "derivation": [
+        "4 urban trips * 150c = 600c beats 1 Metrobús 10-trip pack (730c) by 130c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-03-HYBRID-2WD-METROBUS-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-Metrobus-7.30-Hybrid-2WD"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "extraUrbanTrips": "2",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "commuteTripsPer30d": "17",
+        "totalUrbanTrips": "19",
+        "metrobusPacks": "2",
+        "metrobusExtraSingles": "0",
+        "bestUrbanCents": "1460",
+        "singleTotalCents": "2850",
+        "metrobusTotalCents": "1460",
+        "crtmTotalCents": "3270",
+        "abonoUnicoTotalCents": "7460",
+        "cheapestOptionCode": "1",
+        "bestCostCents": "1460",
+        "secondBestCostCents": "2850",
+        "savingsVsNextBestCents": "1390",
+        "savingsVsSingleCents": "1390",
+        "annualizedBestCostCents": "17520",
+        "breakEvenStateSpendForUnicoCents": "6000"
+      },
+      "derivation": [
+        "2 wd/wk -> round_half_up(4 * 30 / 7) = 17 + 2 extra = 19 trips -> 2 Metrobús packs = 1460c, beating Single (2850c) and CRTM (3270c)."
+      ]
+    },
+    {
+      "id": "ES-ABONO-04-INTERREGIONAL-80EUR-UNICO-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "Transportes-2026-01-19-AbonoUnico-60.00-StateRailBus"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "extraUrbanTrips": "2",
+        "stateRailBusEur": "80,00"
+      },
+      "expected": {
+        "totalUrbanTrips": "19",
+        "bestUrbanCents": "1460",
+        "singleTotalCents": "10850",
+        "metrobusTotalCents": "9460",
+        "crtmTotalCents": "11270",
+        "abonoUnicoTotalCents": "7460",
+        "cheapestOptionCode": "3",
+        "bestCostCents": "7460",
+        "secondBestCostCents": "9460",
+        "savingsVsNextBestCents": "2000",
+        "savingsVsSingleCents": "3390",
+        "annualizedBestCostCents": "89520",
+        "breakEvenStateSpendForUnicoCents": "6000"
+      },
+      "derivation": [
+        "Abono Único 6000c + 2 Metrobús 1460c = 7460c beats Metrobús + 8000c state spend (9460c) by 2000c (EUR 20.00/mo)."
+      ]
+    },
+    {
+      "id": "ES-ABONO-05-ADULT-ZONE-A-41TRIPS-MIXED-METROBUS-WINS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-ZonaA-Mixed-41Trips-30.70"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "1",
+        "weekendDays": "0",
+        "extraUrbanTrips": "32",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "commuteTripsPer30d": "9",
+        "totalUrbanTrips": "41",
+        "metrobusPacks": "4",
+        "metrobusExtraSingles": "1",
+        "metrobusTotalCents": "3070",
+        "crtmTotalCents": "3270",
+        "cheapestOptionCode": "1",
+        "bestCostCents": "3070",
+        "secondBestCostCents": "3270",
+        "savingsVsNextBestCents": "200",
+        "breakEvenCrtmUrbanTrips": "43"
+      },
+      "derivation": [
+        "41 trips = 4×Metrobús (2920c) + 1 single (150c) = 3070c, beating CRTM Zona A (3270c) by 200c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-06-ADULT-ZONE-A-43TRIPS-CRTM-AT-CLIFF",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-ZonaA-Cliff-43Trips"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "1",
+        "weekendDays": "0",
+        "extraUrbanTrips": "34",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "commuteTripsPer30d": "9",
+        "totalUrbanTrips": "43",
+        "metrobusPacks": "4",
+        "metrobusExtraSingles": "3",
+        "metrobusTotalCents": "3370",
+        "crtmTotalCents": "3270",
+        "cheapestOptionCode": "2",
+        "bestCostCents": "3270",
+        "secondBestCostCents": "3370",
+        "savingsVsNextBestCents": "100",
+        "breakEvenCrtmUrbanTrips": "43"
+      },
+      "derivation": [
+        "43 trips: 4×Metrobús + 3 singles = 3370c > CRTM Zona A (3270c), so CRTM wins by 100c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-07-ADULT-ZONE-B1-52TRIPS-CRTM-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-ZonaB1-38.20-Cliff-52Trips"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "B1",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "extraUrbanTrips": "35",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "3820",
+        "totalUrbanTrips": "52",
+        "metrobusPacks": "5",
+        "metrobusExtraSingles": "2",
+        "metrobusTotalCents": "3950",
+        "crtmTotalCents": "3820",
+        "cheapestOptionCode": "2",
+        "bestCostCents": "3820",
+        "savingsVsNextBestCents": "130",
+        "breakEvenCrtmUrbanTrips": "52"
+      },
+      "derivation": [
+        "Zona B1 (3820c) beats 5×Metrobús + 2 singles (3950c) at 52 trips by 130c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-08-ADULT-ZONE-B2-54TRIPS-MIXED-METROBUS-WINS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-ZonaB2-43.20-Mixed-54Trips"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "B2",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "extraUrbanTrips": "37",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "4320",
+        "totalUrbanTrips": "54",
+        "metrobusPacks": "5",
+        "metrobusExtraSingles": "4",
+        "metrobusTotalCents": "4250",
+        "crtmTotalCents": "4320",
+        "cheapestOptionCode": "1",
+        "bestCostCents": "4250",
+        "savingsVsNextBestCents": "70",
+        "breakEvenCrtmUrbanTrips": "55"
+      },
+      "derivation": [
+        "54 trips = 5×Metrobús + 4 singles (4250c) beats CRTM Zona B2 (4320c) by 70c; CRTM B2 wins at 55 trips."
+      ]
+    },
+    {
+      "id": "ES-ABONO-09-ADULT-ZONE-B3C2-64TRIPS-CRTM-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-ZonaB3C2-49.20-Cliff-64Trips"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "B3C2",
+        "weekdayDays": "4",
+        "weekendDays": "0",
+        "extraUrbanTrips": "30",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "4920",
+        "commuteTripsPer30d": "34",
+        "totalUrbanTrips": "64",
+        "metrobusPacks": "6",
+        "metrobusExtraSingles": "4",
+        "metrobusTotalCents": "4980",
+        "crtmTotalCents": "4920",
+        "cheapestOptionCode": "2",
+        "bestCostCents": "4920",
+        "savingsVsNextBestCents": "60",
+        "breakEvenCrtmUrbanTrips": "64"
+      },
+      "derivation": [
+        "64 trips: 6×Metrobús + 4 singles (4980c) > CRTM B3-C2 (4920c) by 60c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-10-YOUTH-JOVEN-10EUR-CRTM-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-Joven-10.00-AllZones-AC2"
+      ],
+      "input": {
+        "fareProfile": "youth",
+        "crtmZone": "B3C2",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "extraUrbanTrips": "0",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "1000",
+        "abonoUnicoPassCents": "3000",
+        "totalUrbanTrips": "17",
+        "metrobusPacks": "2",
+        "metrobusExtraSingles": "0",
+        "bestUrbanCents": "1000",
+        "metrobusTotalCents": "1460",
+        "crtmTotalCents": "1000",
+        "abonoUnicoTotalCents": "4000",
+        "cheapestOptionCode": "2",
+        "bestCostCents": "1000",
+        "secondBestCostCents": "1460",
+        "savingsVsNextBestCents": "460",
+        "breakEvenCrtmUrbanTrips": "12",
+        "breakEvenStateSpendForUnicoCents": "3000"
+      },
+      "derivation": [
+        "CRTM Joven is flat EUR 10.00 across A-C2, beating 2 Metrobús packs (1460c) by 460c. Abono Único + CRTM Joven = 4000c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-11-YOUTH-INTERREGIONAL-40EUR-UNICO-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "Transportes-2026-AbonoUnico-Joven-30.00"
+      ],
+      "input": {
+        "fareProfile": "youth",
+        "crtmZone": "A",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "extraUrbanTrips": "6",
+        "stateRailBusEur": "40,00"
+      },
+      "expected": {
+        "abonoUnicoPassCents": "3000",
+        "totalUrbanTrips": "6",
+        "bestUrbanCents": "730",
+        "metrobusTotalCents": "4730",
+        "crtmTotalCents": "5000",
+        "abonoUnicoTotalCents": "3730",
+        "cheapestOptionCode": "3",
+        "bestCostCents": "3730",
+        "secondBestCostCents": "4730",
+        "savingsVsNextBestCents": "1000"
+      },
+      "derivation": [
+        "Youth Abono Único (3000c) + 1 Metrobús (730c) = 3730c beats Metrobús + 4000c state spend (4730c) by 1000c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-12-SENIOR-65PLUS-CRTM-FREE-0EUR",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "CRTM-2026-TerceraEdad-65Plus-Free-0.00"
+      ],
+      "input": {
+        "fareProfile": "senior",
+        "crtmZone": "B2",
+        "weekdayDays": "3",
+        "weekendDays": "1",
+        "extraUrbanTrips": "2",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "0",
+        "abonoUnicoPassCents": "6000",
+        "weeklyCommuteDays": "4",
+        "commuteTripsPer30d": "34",
+        "totalUrbanTrips": "36",
+        "bestUrbanCents": "0",
+        "crtmTotalCents": "0",
+        "abonoUnicoTotalCents": "6000",
+        "cheapestOptionCode": "2",
+        "bestCostCents": "0",
+        "secondBestCostCents": "2920",
+        "savingsVsNextBestCents": "2920",
+        "annualizedBestCostCents": "0",
+        "breakEvenCrtmUrbanTrips": "1"
+      },
+      "derivation": [
+        "Madrid CRTM Tercera Edad (65+) is EUR 0.00 across A-C2, saving 2920c vs 4 Metrobús packs."
+      ]
+    },
+    {
+      "id": "ES-ABONO-13-EXACT-3WAY-TIE-60EUR-STATE-SPEND",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "Transportes-2026-AbonoUnico-60.00-3WayTie"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "extraUrbanTrips": "0",
+        "stateRailBusEur": "60,00"
+      },
+      "expected": {
+        "totalUrbanTrips": "0",
+        "singleTotalCents": "6000",
+        "metrobusTotalCents": "6000",
+        "crtmTotalCents": "9270",
+        "abonoUnicoTotalCents": "6000",
+        "cheapestOptionCode": "0",
+        "bestCostCents": "6000",
+        "secondBestCostCents": "6000",
+        "savingsVsNextBestCents": "0"
+      },
+      "derivation": [
+        "At 0 urban trips and EUR 60.00 state spend, Single, Metrobús, and Abono Único all tie 3-way at 6000c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-14-ADULT-FULLTIME-62EUR-UNICO-PLUS-CRTM-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "Transportes-2026-AbonoUnico-Plus-CRTM-Combo"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "extraUrbanTrips": "4",
+        "stateRailBusEur": "62,00"
+      },
+      "expected": {
+        "totalUrbanTrips": "47",
+        "bestUrbanCents": "3270",
+        "crtmTotalCents": "9470",
+        "abonoUnicoTotalCents": "9270",
+        "cheapestOptionCode": "3",
+        "bestCostCents": "9270",
+        "secondBestCostCents": "9470",
+        "savingsVsNextBestCents": "200"
+      },
+      "derivation": [
+        "Adult Zona A 47 trips + EUR 62 state spend: Abono Único (6000c) + CRTM Zona A (3270c) = 9270c beats CRTM + 6200c (9470c) by 200c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-15-SENIOR-65PLUS-80EUR-UNICO-PLUS-FREE-CRTM",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "Transportes-2026-Senior65-AbonoUnico-Plus-FreeCRTM"
+      ],
+      "input": {
+        "fareProfile": "senior",
+        "crtmZone": "A",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "extraUrbanTrips": "4",
+        "stateRailBusEur": "80,00"
+      },
+      "expected": {
+        "totalUrbanTrips": "47",
+        "crtmPassCents": "0",
+        "bestUrbanCents": "0",
+        "crtmTotalCents": "8000",
+        "abonoUnicoTotalCents": "6000",
+        "cheapestOptionCode": "3",
+        "bestCostCents": "6000",
+        "secondBestCostCents": "8000",
+        "savingsVsNextBestCents": "2000"
+      },
+      "derivation": [
+        "Senior 65+ 47 trips + EUR 80 state spend: Abono Único (6000c) + free CRTM 65+ (0c) = 6000c beats CRTM + 8000c (8000c) by 2000c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-16-MAX-BOUNDARY-7DAYS-40EXTRA-500EUR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "ES-2026-Max-Boundary-7Days-40Extra-500EUR"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "B3C2",
+        "weekdayDays": "5",
+        "weekendDays": "2",
+        "extraUrbanTrips": "40",
+        "stateRailBusEur": "500,00"
+      },
+      "expected": {
+        "weeklyCommuteDays": "7",
+        "commuteTripsPer30d": "60",
+        "totalUrbanTrips": "100",
+        "metrobusPacks": "10",
+        "metrobusExtraSingles": "0",
+        "bestUrbanCents": "4920",
+        "singleTotalCents": "65000",
+        "metrobusTotalCents": "57300",
+        "crtmTotalCents": "54920",
+        "abonoUnicoTotalCents": "10920",
+        "cheapestOptionCode": "3",
+        "bestCostCents": "10920",
+        "secondBestCostCents": "54920",
+        "savingsVsNextBestCents": "44000",
+        "annualizedBestCostCents": "131040"
+      },
+      "derivation": [
+        "Max bounds: 100 trips + EUR 500 state spend -> Abono Único (6000c) + CRTM B3-C2 (4920c) = 10920c beats CRTM + 50000c (54920c) by 44000c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-17-BORN2000-4TRIPS-45EUR-STATE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "sourceRefs": [
+        "Transportes-2026-Born2000-AbonoUnicoJoven-30.00-AdultCRTM"
+      ],
+      "input": {
+        "fareProfile": "born2000",
+        "crtmZone": "A",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "extraUrbanTrips": "4",
+        "stateRailBusEur": "45,00"
+      },
+      "expected": {
+        "crtmPassCents": "3270",
+        "abonoUnicoPassCents": "3000",
+        "totalUrbanTrips": "4",
+        "bestUrbanCents": "600",
+        "singleTotalCents": "5100",
+        "metrobusTotalCents": "5230",
+        "crtmTotalCents": "7770",
+        "abonoUnicoTotalCents": "3600",
+        "cheapestOptionCode": "3",
+        "bestCostCents": "3600",
+        "secondBestCostCents": "5100",
+        "savingsVsNextBestCents": "1500",
+        "breakEvenCrtmUrbanTrips": "43",
+        "breakEvenStateSpendForUnicoCents": "3000"
+      },
+      "derivation": [
+        "Born in 2000 (turning 26 in 2026): Adult CRTM Zona A (3270c) + Abono Único Joven (3000c).",
+        "4 urban trips (600c) + EUR 45 state spend -> Abono Único (3000c + 600c = 3600c) beats Single + state spend (5100c) by 1500c."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "ES-ABONO-AMOUNT-001: Exact EUR cents parser (0.00..500.00 EUR) accepting Spanish comma decimals and rejecting grouping dots/spaces, sub-cent precision, and negatives",
+      "digits": 2,
+      "decimal": ",",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "50000",
+      "grouped": [
+        "1.000,00",
+        null
+      ],
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "60,00",
+          6000
+        ],
+        [
+          "32,70",
+          3270
+        ],
+        [
+          "7,30",
+          730
+        ],
+        [
+          "1,50",
+          150
+        ],
+        [
+          "7,305",
+          null
+        ],
+        [
+          "-1",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "weekdayDaysField": {
+        "basis": "ES-ABONO-FIELD-WEEKDAYS-001: weekdayDays accepts whole integers 0..5 and retracts weeklyCommuteDays on empty, negative, fractional, or >5",
+        "field": "weekdayDays",
+        "outputId": "weeklyCommuteDays",
+        "valid": [
+          "5",
+          5
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "2,5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "5",
+            5
+          ]
+        ]
+      },
+      "weekendDaysField": {
+        "basis": "ES-ABONO-FIELD-WEEKEND-001: weekendDays accepts whole integers 0..2 (keeping weekday+weekend <= 7) and retracts on invalid values",
+        "field": "weekendDays",
+        "outputId": "weeklyCommuteDays",
+        "valid": [
+          "0",
+          5
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1,5",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "0",
+            5
+          ],
+          [
+            "2",
+            7
+          ]
+        ]
+      },
+      "extraUrbanField": {
+        "basis": "ES-ABONO-FIELD-EXTRA-001: extraUrbanTrips accepts whole integers 0..40 and retracts totalUrbanTrips on invalid values",
+        "field": "extraUrbanTrips",
+        "outputId": "totalUrbanTrips",
+        "valid": [
+          "4",
+          47
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "3,5",
+            null
+          ],
+          [
+            "41",
+            null
+          ],
+          [
+            "0",
+            43
+          ],
+          [
+            "40",
+            83
+          ]
+        ]
+      },
+      "stateRailBusField": {
+        "basis": "ES-ABONO-FIELD-STATE-001: stateRailBusEur accepts EUR cents 0..500,00 and retracts crtmTotalCents on invalid/out-of-range values",
+        "field": "stateRailBusEur",
+        "outputId": "crtmTotalCents",
+        "valid": [
+          "0",
+          3270
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-5",
+            null
+          ],
+          [
+            "10,005",
+            null
+          ],
+          [
+            "500,01",
+            null
+          ],
+          [
+            "80,00",
+            11270
+          ],
+          [
+            "500,00",
+            53270
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "singleToMetrobus5TripsCliff": {
+        "basis": "ES-ABONO-BOUNDARY-SINGLE-METROBUS-5: Adult Zona A flips from Single (4 trips = 600c) to Metrobús 10 (5 trips = 730c vs 750c)",
+        "field": "extraUrbanTrips",
+        "outputId": "cheapestOptionCode",
+        "before": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "0",
+            "weekendDays": "0",
+            "extraUrbanTrips": "4",
+            "stateRailBusEur": "0"
+          },
+          0
+        ],
+        "at": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "0",
+            "weekendDays": "0",
+            "extraUrbanTrips": "5",
+            "stateRailBusEur": "0"
+          },
+          1
+        ],
+        "after": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "0",
+            "weekendDays": "0",
+            "extraUrbanTrips": "6",
+            "stateRailBusEur": "0"
+          },
+          1
+        ]
+      },
+      "metrobusMixedToCrtmZoneA43TripsCliff": {
+        "basis": "ES-ABONO-BOUNDARY-METROBUS-MIX-CRTM-43: Adult Zona A flips from 4×Metrobús + 2 singles (42 trips = 3220c) to CRTM Zona A (43 trips = 3270c vs 3370c)",
+        "field": "extraUrbanTrips",
+        "outputId": "cheapestOptionCode",
+        "before": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "1",
+            "weekendDays": "0",
+            "extraUrbanTrips": "33",
+            "stateRailBusEur": "0"
+          },
+          1
+        ],
+        "at": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "1",
+            "weekendDays": "0",
+            "extraUrbanTrips": "34",
+            "stateRailBusEur": "0"
+          },
+          2
+        ],
+        "after": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "1",
+            "weekendDays": "0",
+            "extraUrbanTrips": "35",
+            "stateRailBusEur": "0"
+          },
+          2
+        ]
+      },
+      "crtmToAbonoUnicoStateSpend60EurCliff": {
+        "basis": "ES-ABONO-BOUNDARY-CRTM-UNICO-60.00: Default Madrid full-time (47 trips) flips from CRTM Zona A (60,00 EUR tie with Abono Único + CRTM) to Abono Único + CRTM at 60,01 EUR state spend",
+        "field": "stateRailBusEur",
+        "outputId": "cheapestOptionCode",
+        "before": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "5",
+            "weekendDays": "0",
+            "extraUrbanTrips": "4",
+            "stateRailBusEur": "59,99"
+          },
+          2
+        ],
+        "at": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "5",
+            "weekendDays": "0",
+            "extraUrbanTrips": "4",
+            "stateRailBusEur": "60,00"
+          },
+          2
+        ],
+        "after": [
+          {
+            "fareProfile": "adult",
+            "crtmZone": "A",
+            "weekdayDays": "5",
+            "weekendDays": "0",
+            "extraUrbanTrips": "4",
+            "stateRailBusEur": "60,01"
+          },
+          3
+        ]
+      }
+    }
+  }
+}

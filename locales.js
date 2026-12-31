@@ -156,7 +156,7 @@ const messages = {
     pastUnavailable: 'El historial de versiones no está disponible sin conexión.',
     installApple: 'Abre en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».',
     installAndroid: 'Abre en Chrome, pulsa el menú y elige «Instalar aplicación» o «Añadir a pantalla de inicio».',
-    author: 'Creado por TaiOne · Calculadora 100 % local · Código abierto (MIT)',
+    author: "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
     moreApps: 'Más apps de TaiOne ↗',
     moreAppsAria: 'Explorar más apps de TaiOne',
     feedback: 'Informar error / sugerencia / petición'
@@ -318,7 +318,7 @@ const messages = {
     pastUnavailable: 'Version history is unavailable offline.',
     installApple: 'Open in Safari, tap Share, then choose “Add to Home Screen”.',
     installAndroid: 'Open in Chrome, open the menu, then choose “Install app” or “Add to Home screen”.',
-    author: 'Built by TaiOne · 100% local calculator · Open source (MIT)',
+    author: "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     moreApps: 'More apps by TaiOne ↗',
     moreAppsAria: 'Explore more apps by TaiOne',
     feedback: 'Report issue / suggestion / wish'

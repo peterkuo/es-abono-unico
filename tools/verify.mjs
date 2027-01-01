@@ -147,17 +147,25 @@ test('strict integer & EUR-cent parsers + sign-after-rounding fmtEurCents', () =
 test('LAW_META statutory metadata and reviewDue boundary in Europe/Madrid', () => {
   assert.equal(LAW_META.region, 'ES');
   assert.equal(LAW_META.jurisdiction, 'ES-MD');
-  assert.equal(LAW_META.taxYear, 2026);
-  assert.equal(LAW_META.effectiveFrom, '2026-01-19');
-  assert.equal(LAW_META.effectiveTo, '2026-12-31');
-  assert.equal(LAW_META.reviewDue, '2027-01-01');
+  assert.equal(LAW_META.taxYear, 2027);
+  assert.equal(LAW_META.effectiveFrom, '2027-01-01');
+  assert.equal(LAW_META.effectiveTo, '2027-12-31');
+  assert.equal(LAW_META.reviewDue, '2028-01-01');
   assert.equal(LAW_META.timeZone, 'Europe/Madrid');
   assert.equal(LAW_META.officialUrl, 'https://www.transportes.gob.es/');
 
-  const dueDayMadrid = new Date('2027-01-01T00:00:00+01:00');
+  const dueDayMadrid = new Date('2028-01-01T00:00:00+01:00');
   assert.equal(isLawReviewDue(new Date(+dueDayMadrid - 1)), false);
   assert.equal(isLawReviewDue(dueDayMadrid), true);
   assert.equal(isLawReviewDue(new Date(+dueDayMadrid + 86400000)), true);
+
+  // Verify historical 2026 vs active 2027 ruleset resolution
+  const hist2026 = computeEsAbonoUnico({ evaluationDate: '2026-06-15' });
+  assert.equal(hist2026.ok, true);
+  assert.equal(hist2026.snapshot.ruleSetId, 'es-abono-unico-crtm-2026');
+  const active2027 = computeEsAbonoUnico({ evaluationDate: '2027-01-01' });
+  assert.equal(active2027.ok, true);
+  assert.equal(active2027.snapshot.ruleSetId, 'es-abono-unico-crtm-2027');
 });
 
 test('one portable file with same version and full license', () => {

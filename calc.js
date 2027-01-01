@@ -1,6 +1,6 @@
 'use strict';
 
-// Single-source-of-truth adapter delegating all Spain 2026 National Abono Único
+// Single-source-of-truth adapter delegating all Spain 2027 National Abono Único
 // vs Madrid CRTM Abono Transporte, Metrobús 10-Trip & Billete Sencillo
 // exact EUR-cent BigInt calculations to calculator-kit + descriptor.
 const EsAbonoUnicoCalc = (() => {
@@ -17,8 +17,8 @@ if (!CK || !DESCRIPTOR) {
 }
 
 const kitEngine = CK.createCalculatorEngine(DESCRIPTOR);
-const ES_PARAMS = DESCRIPTOR.params.es2026;
-const ACTIVE_RULESET = DESCRIPTOR.ruleSets[0];
+const ES_PARAMS = DESCRIPTOR.params.es2027 || DESCRIPTOR.params.es2026;
+const ACTIVE_RULESET = DESCRIPTOR.ruleSets[DESCRIPTOR.ruleSets.length - 1];
 
 const LAW_META = Object.freeze({
   region: 'ES',

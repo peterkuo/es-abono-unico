@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "status": "confirmed",
   "device": "general",
-  "checkedVersion": "v002",
+  "checkedVersion": "v003",
   "sources": [
     {
       "id": "devices",
       "kind": "approved",
       "source": "webapp-kit/design.md",
       "section": "適用範圍與裝置優先順序",
-      "scope": "西班牙 2026 全國 Abono Único（60 €/30 €）與馬德里 CRTM Abono Transporte、Metrobús 10 次票及單程票之桌機雙欄一屏、手機直橫向觸控與 A4 列印",
+      "scope": "西班牙 2027 全國 Abono Único（60 €/30 €，BOE-A-2026-24703 延續）與馬德里 CRTM Abono Transporte、Metrobús 10 次票及單程票之桌機雙欄一屏、手機直橫向觸控與 A4 列印",
       "reason": "一般全裝置試算工具，支援桌機鍵鼠、手機觸控與無頭離線單檔",
       "version": "R219 r3"
     }

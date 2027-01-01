@@ -11,21 +11,21 @@
   "LAW_META": {
     "region": "ES",
     "jurisdiction": "ES-MD",
-    "taxYear": 2026,
-    "effectiveFrom": "2026-01-19",
-    "effectiveTo": "2026-12-31",
-    "reviewDue": "2027-01-01",
-    "authority": "Ministerio de Transportes y Movilidad Sostenible (Abono Único) / CRTM Madrid (Abono Transporte & Metrobús)",
+    "taxYear": 2027,
+    "effectiveFrom": "2027-01-01",
+    "effectiveTo": "2027-12-31",
+    "reviewDue": "2028-01-01",
+    "authority": "Ministerio de Transportes y Movilidad Sostenible (Abono Único, BOE-A-2026-24703) / CRTM Madrid (Abono Transporte & Metrobús)",
     "officialUrl": "https://www.transportes.gob.es/",
-    "checkedAt": "2026-12-30",
+    "checkedAt": "2027-01-01",
     "timeZone": "Europe/Madrid",
     "sources": [
-      "Ministerio de Transportes y Movilidad Sostenible (https://www.transportes.gob.es/) y Renfe (https://www.renfe.com/): Abono Único Nacional vigente desde el 2026-01-19 — 60,00 €/30 días (tarifa general) y 30,00 €/30 días (tarifa joven para nacidos a partir del 2000-01-01, lo que incluye a quienes cumplen 26 años en 2026, con registro previo y código promocional). Incluye Cercanías/Rodalies, Media Distancia convencional (y servicios Avant OSP seleccionados) y autobuses interregionales de titularidad estatal. No incluye Metro urbano, EMT ni autobuses autonómicos/CRTM.",
-      "Consorcio Regional de Transportes de Madrid (https://www.crtm.es/ y https://www.comunidad.madrid/): Tarifas bonificadas 2026 del Abono Transporte de 30 días — Zona A 32,70 €, Zona B1 38,20 €, Zona B2 43,20 €, Zonas B3/C1/C2 49,20 € (40 % de descuento adulto 26–64 años); Abono Joven 15–25 años (zonas A–C2) 10,00 € (50 % de descuento); menores de hasta 14 años gratuitos (Tarjeta Infantil, 0,00 €); Tercera Edad 65+ (A–C2) 0,00 € (gratuito). Incluye Metro, EMT, Metro Ligero, Cercanías Madrid y autobuses interurbanos CRTM dentro de la zona; no incluye Media Distancia ni autobuses estatales fuera de CRTM.",
-      "CRTM / Metro de Madrid (https://www.crtm.es/ y https://www.metromadrid.es/): Metrobús 10 viajes (Metro Zona A, EMT y ML1) 7,30 € con bonificación del 40 % en 2026; Billete Sencillo base Zona A / EMT 1,50 € (EMT estándar 1,50 €; Metro Zona A 1,50 € hasta 5 estaciones, +0,10 €/estación de 6 a 9 hasta 2,00 € con 10+ estaciones, sin bonificación del 40 %). Al seleccionar zonas B1–C2 se actualiza el precio del Abono CRTM mientras el pago por uso permanece como referencia Zona A."
+      "Real Decreto-ley 45/2026, de 24 de noviembre (BOE-A-2026-24703), Ministerio de Transportes y Movilidad Sostenible (https://www.transportes.gob.es/transporte-terrestre/abono-unico) y Renfe (https://www.renfe.com/es/es/viajar/informacion-util/billetes/abonos-renfe): Abono Único Nacional prorrogado del 2027-01-01 al 2027-12-31 — 60,00 €/30 días (tarifa general) y 30,00 €/30 días (tarifa joven en 2027 para nacidos a partir del 2001-01-01, lo que incluye a quienes cumplen 26 años en 2027, con registro previo y código promocional; en 2026 aplicaba a nacidos desde 2000-01-01). Incluye Cercanías/Rodalies, Media Distancia convencional (y servicios Avant OSP seleccionados) y autobuses interregionales de titularidad estatal. No incluye Metro urbano, EMT ni autobuses autonómicos/CRTM.",
+      "Consorcio Regional de Transportes de Madrid (https://www.crtm.es/ y https://www.comunidad.madrid/): Tarifas bonificadas 2027 del Abono Transporte de 30 días — Zona A 32,70 €, Zona B1 38,20 €, Zona B2 43,20 €, Zonas B3/C1/C2 49,20 € (40 % de descuento adulto 26–64 años); Abono Joven 15–25 años (zonas A–C2) 10,00 € (50 % de descuento); menores de hasta 14 años gratuitos (Tarjeta Infantil, 0,00 €); Tercera Edad 65+ (A–C2) 0,00 € (gratuito). Incluye Metro, EMT, Metro Ligero, Cercanías Madrid y autobuses interurbanos CRTM dentro de la zona; no incluye Media Distancia ni autobuses estatales fuera de CRTM.",
+      "CRTM / Metro de Madrid (https://www.crtm.es/ y https://www.metromadrid.es/): Metrobús 10 viajes (Metro Zona A, EMT y ML1) 7,30 € con bonificación del 40 % en 2027; Billete Sencillo Zona A / EMT tarifa única de 1,50 € desde el 2027-01-01 (eliminado el antiguo tramo variable de Metro de 1,50 €–2,00 € por estaciones). Al seleccionar zonas B1–C2 se actualiza el precio del Abono CRTM mientras el pago por uso permanece como referencia Zona A."
     ],
     "exclusions": [
-      "No incluye el coste único de emisión de la Tarjeta Multi (2,50 €) ni la Tarjeta Transporte Público personal (4,00 €), suplementos de aeropuerto (3,00 € Metro / 5,00 € Exprés Aeropuerto EMT), zonas E1/E2 de Castilla-La Mancha (66,30 € / 79,00 €), trenes AVE/Avlo/Ouigo/Iryo comerciales, billetes sencillos interurbanos B1–C2 por distancia/operador ni el tramo variable de Metro >5 estaciones (hasta 2,00 €)."
+      "No incluye el coste único de emisión de la Tarjeta Multi (2,50 €) ni la Tarjeta Transporte Público personal (4,00 €), suplementos de aeropuerto (3,00 € Metro / 5,00 € Exprés Aeropuerto EMT), zonas E1/E2 de Castilla-La Mancha (66,30 € / 79,00 €), trenes AVE/Avlo/Ouigo/Iryo comerciales ni billetes sencillos interurbanos B1–C2 por distancia/operador."
     ],
     "assumptions": [
       "Todos los importes se calculan exactamente en céntimos de euro (EUR, BigInt, HALF_UP/CEIL/FLOOR). Cada día de desplazamiento urbano equivale a 2 viajes (ida y vuelta), proyectados a 30 días mediante round_half_up(días_semana × 2 × 30 / 7) + viajes extra urbanos. La opción Metrobús 10 combina bonos de 10 viajes con sencillos sueltos cuando resulta más barato (para >10 viajes: min(ceil(v/10)×7,30 €, floor(v/10)×7,30 € + (v%10)×1,50 €); para 1–10 viajes: 1 bono de 7,30 €). La opción Abono Único combina el Abono Único con la cobertura urbana más barata disponible (Sencillo, Metrobús 10 ópt. o Abono CRTM, incluido 0,00 € para +65 años)."
@@ -37,6 +37,12 @@
       "from": "2026-01-19",
       "toExclusive": "2027-01-01",
       "paramsRef": "es2026"
+    },
+    {
+      "id": "es-abono-unico-crtm-2027",
+      "from": "2027-01-01",
+      "toExclusive": "2028-01-01",
+      "paramsRef": "es2027"
     }
   ],
   "format": {
@@ -167,6 +173,50 @@
   ],
   "params": {
     "es2026": {
+      "maxWeekdayDays": "5",
+      "maxWeekendDays": "2",
+      "maxExtraUrbanTrips": "40",
+      "maxStateRailBusCents": "50000",
+      "singleUrbanFareCents": "150",
+      "metrobus10FareCents": "730",
+      "abonoUnico": {
+        "adult": {
+          "monthlyCents": "6000"
+        },
+        "born2000": {
+          "monthlyCents": "3000"
+        },
+        "youth": {
+          "monthlyCents": "3000"
+        },
+        "senior": {
+          "monthlyCents": "6000"
+        }
+      },
+      "crtmZones": {
+        "A": {
+          "adultCents": "3270",
+          "youthCents": "1000",
+          "seniorCents": "0"
+        },
+        "B1": {
+          "adultCents": "3820",
+          "youthCents": "1000",
+          "seniorCents": "0"
+        },
+        "B2": {
+          "adultCents": "4320",
+          "youthCents": "1000",
+          "seniorCents": "0"
+        },
+        "B3C2": {
+          "adultCents": "4920",
+          "youthCents": "1000",
+          "seniorCents": "0"
+        }
+      }
+    },
+    "es2027": {
       "maxWeekdayDays": "5",
       "maxWeekendDays": "2",
       "maxExtraUrbanTrips": "40",

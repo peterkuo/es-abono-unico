@@ -6,7 +6,7 @@
       "id": "ES-ABONO-01-DEFAULT-MADRID-FULLTIME-CRTM-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-ZonaA-32.70-Metrobus-7.30-AbonoUnico-60.00"
       ],
@@ -50,7 +50,7 @@
       "id": "ES-ABONO-02-OCCASIONAL-4TRIPS-SINGLE-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-Single-1.50-vs-Metrobus-7.30"
       ],
@@ -87,7 +87,7 @@
       "id": "ES-ABONO-03-HYBRID-2WD-METROBUS-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-Metrobus-7.30-Hybrid-2WD"
       ],
@@ -125,7 +125,7 @@
       "id": "ES-ABONO-04-INTERREGIONAL-80EUR-UNICO-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "Transportes-2026-01-19-AbonoUnico-60.00-StateRailBus"
       ],
@@ -160,7 +160,7 @@
       "id": "ES-ABONO-05-ADULT-ZONE-A-41TRIPS-MIXED-METROBUS-WINS",
       "kind": "boundary",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-ZonaA-Mixed-41Trips-30.70"
       ],
@@ -193,7 +193,7 @@
       "id": "ES-ABONO-06-ADULT-ZONE-A-43TRIPS-CRTM-AT-CLIFF",
       "kind": "boundary",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-ZonaA-Cliff-43Trips"
       ],
@@ -226,7 +226,7 @@
       "id": "ES-ABONO-07-ADULT-ZONE-B1-52TRIPS-CRTM-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-ZonaB1-38.20-Cliff-52Trips"
       ],
@@ -258,7 +258,7 @@
       "id": "ES-ABONO-08-ADULT-ZONE-B2-54TRIPS-MIXED-METROBUS-WINS",
       "kind": "boundary",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-ZonaB2-43.20-Mixed-54Trips"
       ],
@@ -290,7 +290,7 @@
       "id": "ES-ABONO-09-ADULT-ZONE-B3C2-64TRIPS-CRTM-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-ZonaB3C2-49.20-Cliff-64Trips"
       ],
@@ -323,7 +323,7 @@
       "id": "ES-ABONO-10-YOUTH-JOVEN-10EUR-CRTM-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-Joven-10.00-AllZones-AC2"
       ],
@@ -360,7 +360,7 @@
       "id": "ES-ABONO-11-YOUTH-INTERREGIONAL-40EUR-UNICO-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "Transportes-2026-AbonoUnico-Joven-30.00"
       ],
@@ -392,7 +392,7 @@
       "id": "ES-ABONO-12-SENIOR-65PLUS-CRTM-FREE-0EUR",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "CRTM-2026-TerceraEdad-65Plus-Free-0.00"
       ],
@@ -428,7 +428,7 @@
       "id": "ES-ABONO-13-EXACT-3WAY-TIE-60EUR-STATE-SPEND",
       "kind": "boundary",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "Transportes-2026-AbonoUnico-60.00-3WayTie"
       ],
@@ -459,7 +459,7 @@
       "id": "ES-ABONO-14-ADULT-FULLTIME-62EUR-UNICO-PLUS-CRTM-WINS",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "Transportes-2026-AbonoUnico-Plus-CRTM-Combo"
       ],
@@ -489,7 +489,7 @@
       "id": "ES-ABONO-15-SENIOR-65PLUS-80EUR-UNICO-PLUS-FREE-CRTM",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "Transportes-2026-Senior65-AbonoUnico-Plus-FreeCRTM"
       ],
@@ -520,7 +520,7 @@
       "id": "ES-ABONO-16-MAX-BOUNDARY-7DAYS-40EXTRA-500EUR",
       "kind": "boundary",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "ES-2026-Max-Boundary-7Days-40Extra-500EUR"
       ],
@@ -557,7 +557,7 @@
       "id": "ES-ABONO-17-BORN2000-4TRIPS-45EUR-STATE",
       "kind": "normal",
       "origin": "independent-hand-calculation",
-      "ruleVersion": "es-abono-unico-crtm-2026",
+      "ruleVersion": "es-abono-unico-crtm-2027",
       "sourceRefs": [
         "Transportes-2026-Born2000-AbonoUnicoJoven-30.00-AdultCRTM"
       ],
@@ -586,8 +586,38 @@
         "breakEvenStateSpendForUnicoCents": "3000"
       },
       "derivation": [
-        "Born in 2000 (turning 26 in 2026): Adult CRTM Zona A (3270c) + Abono Único Joven (3000c).",
+        "Born in 2001 (turning 26 in 2027; internal enum born2000 kept for link/storage compatibility): Adult CRTM Zona A (3270c) + Abono Único Joven (3000c).",
         "4 urban trips (600c) + EUR 45 state spend -> Abono Único (3000c + 600c = 3600c) beats Single + state spend (5100c) by 1500c."
+      ]
+    },
+    {
+      "id": "ES-ABONO-18-HISTORICAL-2026-DEFAULT-CRTM-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-abono-unico-crtm-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "CRTM-2026-Historical-ZonaA-32.70-AbonoUnico-60.00"
+      ],
+      "input": {
+        "fareProfile": "adult",
+        "crtmZone": "A",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "extraUrbanTrips": "4",
+        "stateRailBusEur": "0"
+      },
+      "expected": {
+        "crtmPassCents": "3270",
+        "abonoUnicoPassCents": "6000",
+        "totalUrbanTrips": "47",
+        "bestCostCents": "3270",
+        "cheapestOptionCode": "2",
+        "savingsVsNextBestCents": "380",
+        "breakEvenCrtmUrbanTrips": "43"
+      },
+      "derivation": [
+        "Historical 2026 evaluation (2026-06-15) resolves es-abono-unico-crtm-2026: 47 trips -> CRTM Zona A (3270c) beats Metrobús (3650c) by 380c."
       ]
     }
   ],
